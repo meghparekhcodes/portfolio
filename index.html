@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Megh Parekh | AI Engineer</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:ital@0;1&display=swap" rel="stylesheet">
+    
+    <!-- Icons & Animation Libraries -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <style>
+        /* Design Tokens & Reset */
+        :root {
+            --bg: #030303;
+            --surface: #0a0a0a;
+            --surface-glass: rgba(10, 10, 10, 0.6);
+            --accent: #5CE1FF;
+            --accent-sec: #6C63FF;
+            --text-pri: #FFFFFF;
+            --text-sec: #888888;
+            --font-heading: 'Outfit', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-mono: 'Space Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-pri);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            cursor: none; /* Custom cursor */
+        }
+
+        /* Custom Cursor */
+        @media (pointer: fine) {
+            .cursor-dot {
+                position: fixed; top: 0; left: 0; width: 6px; height: 6px; background: #fff; border-radius: 50%;
+                pointer-events: none; z-index: 9999; transform: translate(-50%, -50%);
+            }
+            .cursor-ring {
+                position: fixed; top: 0; left: 0; width: 36px; height: 36px; border: 1px solid rgba(255,255,255,0.2); border-radius: 50%;
+                pointer-events: none; z-index: 9998; transform: translate(-50%, -50%);
+                transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), height 0.3s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s ease, border-color 0.3s ease;
+            }
+            .cursor-ring.hover {
+                width: 60px; height: 60px; background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.5); backdrop-filter: blur(2px);
+            }
+            .cursor-ring.accent-hover {
+                width: 70px; height: 70px; background: rgba(92, 225, 255, 0.1); border-color: var(--accent); backdrop-filter: blur(4px);
+            }
+        }
+        @media (max-width: 768px) {
+            body { cursor: auto; }
+            .cursor-dot, .cursor-ring { display: none; }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+        /* Typography */
+        h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: 500; line-height: 1.1; }
+
+        /* Ambient Glow (Background) */
+        .ambient-glow {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0;
+            background: radial-gradient(circle at 50% 0%, rgba(108, 99, 255, 0.03) 0%, transparent 50%),
+                        radial-gradient(circle at 0% 50%, rgba(92, 225, 255, 0.03) 0%, transparent 50%);
+        }
+
+        /* Layout */
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 5%; position: relative; z-index: 1; }
+        section { padding: 15vh 0; position: relative; }
+
+        /* Navigation */
+        nav {
+            position: fixed; top: 0; width: 100%; padding: 1.5rem 5%; display: flex; justify-content: space-between; align-items: center;
+            z-index: 100; background: rgba(3, 3, 3, 0.6); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.03); transition: transform 0.4s ease;
+        }
+        nav.hidden { transform: translateY(-100%); }
+        .logo { font-family: var(--font-heading); font-size: 1.2rem; font-weight: 700; letter-spacing: 0.1em; cursor: pointer; text-transform: uppercase; }
+        .nav-links { display: flex; gap: 3rem; }
+        .nav-links a { color: var(--text-sec); text-decoration: none; font-size: 0.85rem; letter-spacing: 0.05em; text-transform: uppercase; transition: color 0.3s ease; }
+        .nav-links a:hover { color: var(--text-pri); }
+
+        /* Buttons */
+        .btn {
+            padding: 1.2rem 2.5rem; border-radius: 100px; font-size: 1rem; font-weight: 500; text-decoration: none;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); display: inline-flex; align-items: center; gap: 0.8rem;
+            position: relative; overflow: hidden; border: 1px solid transparent;
+        }
+        .btn-primary { background: var(--text-pri); color: var(--bg); }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 15px 35px rgba(255,255,255,0.15); }
+        .btn-secondary { background: transparent; color: var(--text-pri); border-color: rgba(255,255,255,0.2); }
+        .btn-secondary:hover { border-color: #fff; background: rgba(255,255,255,0.05); transform: translateY(-3px); }
+
+        /* ---- HERO SECTION ---- */
+        .hero { min-height: 100vh; display: flex; align-items: center; padding-top: 10vh; }
+        .hero-container { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 4rem; width: 100%; }
+        .hero-content { z-index: 2; }
+        .hero-tags { display: flex; align-items: center; gap: 1rem; color: var(--accent); font-family: var(--font-mono); font-size: 0.85rem; margin-bottom: 2.5rem; text-transform: uppercase; letter-spacing: 0.1em; }
+        .hero-title { font-size: clamp(3.5rem, 7vw, 6.5rem); font-weight: 600; letter-spacing: -0.03em; margin-bottom: 1.5rem; line-height: 1.05; }
+        .hero-subtitle { font-size: clamp(1.2rem, 2vw, 1.6rem); color: var(--text-sec); margin-bottom: 3.5rem; max-width: 600px; line-height: 1.5; font-weight: 300; }
+        
+        /* The Neural Core (Hero Visual) */
+        .hero-visual-wrapper { display: flex; justify-content: center; align-items: center; height: 600px; position: relative; perspective: 1000px; }
+        .neural-core { position: relative; width: 400px; height: 400px; transform-style: preserve-3d; }
+        .core-ring { position: absolute; top: 50%; left: 50%; border-radius: 50%; border: 1px solid rgba(255,255,255,0.05); transform-style: preserve-3d; }
+        .core-ring.r1 { width: 100%; height: 100%; margin-top: -50%; margin-left: -50%; border-left-color: var(--accent); border-right-color: rgba(92, 225, 255, 0.2); animation: rotateCore1 25s linear infinite; }
+        .core-ring.r2 { width: 75%; height: 75%; margin-top: -37.5%; margin-left: -37.5%; border-top-color: var(--accent-sec); animation: rotateCore2 20s linear infinite reverse; }
+        .core-ring.r3 { width: 50%; height: 50%; margin-top: -25%; margin-left: -25%; border-bottom-color: #fff; animation: rotateCore3 15s linear infinite; }
+        .core-center { position: absolute; top: 50%; left: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; background: #fff; border-radius: 50%; box-shadow: 0 0 50px 20px rgba(92, 225, 255, 0.4); animation: pulseCore 3s ease-in-out infinite alternate; }
+        
+        @keyframes rotateCore1 { 0% { transform: rotateX(60deg) rotateY(0deg) rotateZ(0deg); } 100% { transform: rotateX(60deg) rotateY(360deg) rotateZ(360deg); } }
+        @keyframes rotateCore2 { 0% { transform: rotateX(45deg) rotateY(0deg) rotateZ(0deg); } 100% { transform: rotateX(45deg) rotateY(360deg) rotateZ(0deg); } }
+        @keyframes rotateCore3 { 0% { transform: rotateX(75deg) rotateY(0deg) rotateZ(0deg); } 100% { transform: rotateX(75deg) rotateY(0deg) rotateZ(360deg); } }
+        @keyframes pulseCore { 0% { box-shadow: 0 0 30px 10px rgba(92, 225, 255, 0.2); transform: scale(0.9); } 100% { box-shadow: 0 0 60px 25px rgba(92, 225, 255, 0.6); transform: scale(1.1); } }
+
+        /* ---- STORY SECTION ---- */
+        .story-section { min-height: 70vh; display: flex; align-items: center; justify-content: center; text-align: center; }
+        .story-content { max-width: 900px; }
+        .story-content h2 { font-size: clamp(2rem, 5vw, 4rem); margin-bottom: 2.5rem; line-height: 1.2; letter-spacing: -0.02em; }
+        .story-content p { font-size: clamp(1.1rem, 2vw, 1.4rem); color: var(--text-sec); line-height: 1.8; margin-bottom: 2rem; font-weight: 300; }
+        .highlight-text { color: var(--text-pri); font-weight: 400; }
+
+        /* ---- PROJECTS JOURNEY ---- */
+        .projects-journey { padding: 10vh 0 20vh; display: flex; flex-direction: column; gap: 20vh; }
+        .project-showcase { display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; }
+        .project-showcase.reverse { grid-template-columns: 1.2fr 0.8fr; }
+        .project-showcase.reverse .project-text { order: 2; }
+        .project-showcase.reverse .project-visual { order: 1; }
+        
+        .project-meta { font-family: var(--font-mono); color: var(--accent); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1rem; }
+        .project-meta::after { content: ''; display: block; height: 1px; width: 40px; background: rgba(92, 225, 255, 0.3); }
+        .project-text h3 { font-size: clamp(2.5rem, 4vw, 3.5rem); margin-bottom: 2rem; letter-spacing: -0.02em; }
+        .story-block { margin-bottom: 1.5rem; font-size: 1.1rem; line-height: 1.7; color: var(--text-sec); }
+        .story-block strong { color: var(--text-pri); font-weight: 500; font-family: var(--font-heading); font-size: 1.2rem; display: block; margin-bottom: 0.5rem; }
+
+        /* Mockup Base Styles */
+        .mockup-wrapper { width: 100%; border-radius: 20px; padding: 2px; background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent); box-shadow: 0 30px 60px rgba(0,0,0,0.5); transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+        .mockup-wrapper:hover { transform: translateY(-10px) scale(1.02); }
+        .mockup-inner { background: var(--surface); border-radius: 18px; width: 100%; height: 100%; overflow: hidden; position: relative; }
+
+        /* Project 1: StadiumPilot (Dashboard) */
+        .stadium-ui { height: 450px; display: grid; grid-template-columns: 80px 1fr; grid-template-rows: 60px 1fr; background: #050505; }
+        .stadium-sidebar { grid-row: 1 / -1; background: #0a0a0a; border-right: 1px solid rgba(255,255,255,0.05); padding: 1.5rem 0; display: flex; flex-direction: column; align-items: center; gap: 1.5rem; }
+        .stadium-sidebar-icon { width: 24px; height: 24px; border-radius: 6px; background: rgba(255,255,255,0.05); }
+        .stadium-header { background: #050505; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; padding: 0 2rem; }
+        .stadium-header-bar { width: 150px; height: 12px; background: rgba(255,255,255,0.1); border-radius: 20px; }
+        .stadium-grid { padding: 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .stadium-card { background: #0a0a0a; border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 1.5rem; }
+        .stadium-card.large { grid-column: 1 / -1; position: relative; overflow: hidden; display: flex; justify-content: center; align-items: center; }
+        .stadium-heatmap { position: absolute; width: 150%; height: 150%; background: radial-gradient(circle at 30% 50%, rgba(92,225,255,0.15), transparent 40%), radial-gradient(circle at 70% 50%, rgba(108,99,255,0.15), transparent 40%); animation: heatmapPulse 4s ease-in-out infinite alternate; }
+        .stadium-node { width: 12px; height: 12px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 20px var(--accent); position: relative; z-index: 2; }
+        @keyframes heatmapPulse { 0% { transform: scale(1); opacity: 0.5; } 100% { transform: scale(1.1); opacity: 1; } }
+
+        /* Project 2: Lector (Elegant Reader) */
+        .lector-ui { height: 450px; display: flex; background: #fafafa; color: #111; }
+        .lector-page { flex: 1.5; padding: 3rem 2rem; border-right: 1px solid rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 1.5rem; font-family: 'Georgia', serif; }
+        .lector-line { height: 12px; background: #eaeaea; border-radius: 4px; width: 100%; }
+        .lector-line.short { width: 60%; }
+        .lector-line.highlight { background: rgba(108,99,255,0.2); width: 85%; position: relative; border-bottom: 2px solid var(--accent-sec); }
+        .lector-ai-panel { flex: 1; background: #ffffff; padding: 2rem; font-family: var(--font-body); font-size: 0.85rem; color: #555; }
+        .lector-insight { background: #f4f4f5; padding: 1.5rem; border-radius: 12px; border-left: 3px solid var(--accent-sec); margin-top: 2rem; transform: translateY(20px); opacity: 0; animation: slideUp 1s 1s forwards; }
+        .lector-insight-title { font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; color: var(--accent-sec); margin-bottom: 0.5rem; letter-spacing: 0.05em; }
+        .lector-insight-text { width: 100%; height: 8px; background: #ddd; border-radius: 4px; margin-bottom: 0.5rem; }
+        @keyframes slideUp { to { transform: translateY(0); opacity: 1; } }
+
+        /* Project 3: Resume Analyzer (Document Analysis) */
+        .resume-ui { height: 500px; background: #050505; display: flex; justify-content: center; align-items: center; position: relative; }
+        .resume-doc { width: 60%; height: 80%; background: #0a0a0a; border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 2rem; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .res-head { width: 40%; height: 16px; background: rgba(255,255,255,0.1); margin-bottom: 2rem; border-radius: 4px; }
+        .res-body-line { width: 100%; height: 8px; background: rgba(255,255,255,0.05); margin-bottom: 1rem; border-radius: 4px; }
+        .res-body-line.skill { background: rgba(92,225,255,0.1); border: 1px solid rgba(92,225,255,0.3); width: 30%; display: inline-block; margin-right: 0.5rem; }
+        .scanner-beam { position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--accent); box-shadow: 0 0 20px 5px rgba(92,225,255,0.4); animation: scanDoc 3s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate; z-index: 10; }
+        .scanner-glow { position: absolute; top: 0; left: 0; width: 100%; height: 100px; background: linear-gradient(to bottom, rgba(92,225,255,0.15), transparent); animation: scanGlow 3s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate; pointer-events: none; }
+        @keyframes scanDoc { 0% { top: 10%; } 100% { top: 90%; } }
+        @keyframes scanGlow { 0% { top: 10%; } 100% { top: calc(90% - 100px); } }
+
+        /* Project 4: Gesture Sphere (Spatial Computing) */
+        .gesture-ui { height: 450px; background: radial-gradient(circle at center, #111, #030303); display: flex; justify-content: center; align-items: center; position: relative; overflow: hidden; }
+        .tracking-mesh { width: 250px; height: 250px; border: 1px dashed rgba(255,255,255,0.1); border-radius: 50%; position: relative; animation: slowSpin 15s linear infinite; }
+        .track-point { position: absolute; width: 12px; height: 12px; background: #fff; border-radius: 50%; box-shadow: 0 0 15px rgba(255,255,255,0.8); }
+        .track-point::before { content:''; position: absolute; top: -10px; left: -10px; right: -10px; bottom: -10px; border: 1px solid rgba(255,255,255,0.3); border-radius: 50%; animation: pulseRing 2s infinite; }
+        .tp1 { top: 20%; left: 30%; } .tp2 { top: 60%; left: 80%; } .tp3 { top: 75%; left: 40%; }
+        .track-line { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+        @keyframes slowSpin { 100% { transform: rotate(360deg); } }
+        @keyframes pulseRing { 0% { transform: scale(0.8); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+
+        /* Project 5: Air Drawer (Full Width) */
+        .airdrawer-layout { grid-template-columns: 1fr; text-align: center; margin-top: 10vh; padding-top: 10vh; border-top: 1px solid rgba(255,255,255,0.05); }
+        .airdrawer-layout .project-meta { justify-content: center; }
+        .airdrawer-layout .project-meta::after { display: none; }
+        .airdrawer-layout .project-text { max-width: 800px; margin: 0 auto 4rem; }
+        .airdrawer-ui { height: 500px; background: #000; border-radius: 24px; position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); }
+        .airdrawer-canvas { width: 100%; height: 100%; position: absolute; top: 0; left: 0; background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.02) 0%, transparent 70%); }
+        .glowing-path { width: 100%; height: 100%; background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M10,50 Q25,25 50,50 T90,50" fill="none" stroke="%235CE1FF" stroke-width="0.5" stroke-linecap="round" filter="blur(1px)"/></svg>') no-repeat center center; background-size: cover; opacity: 0.6; animation: drawFloat 10s ease-in-out infinite alternate; }
+        .path-particle { position: absolute; top: 50%; left: 50%; width: 10px; height: 10px; background: #fff; border-radius: 50%; box-shadow: 0 0 30px 10px var(--accent); animation: particleMove 5s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate; }
+        @keyframes drawFloat { 0% { transform: scale(1) rotate(-2deg); } 100% { transform: scale(1.1) rotate(2deg); } }
+        @keyframes particleMove { 0% { transform: translate(-200px, 0); } 100% { transform: translate(200px, -50px); } }
+
+
+        /* ---- AERIX: THE CLIMAX ---- */
+        .vision-shift { min-height: 50vh; display: flex; align-items: center; justify-content: center; text-align: center; background: #000; }
+        .vision-shift h2 { font-size: clamp(1.5rem, 3vw, 2.5rem); max-width: 900px; line-height: 1.6; color: var(--text-sec); font-weight: 300; }
+        .vision-shift .highlight { color: #fff; font-style: italic; }
+
+        .aerix-masterpiece { height: 100vh; width: 100vw; margin-left: calc(-50vw + 50%); background: #000; position: relative; overflow: hidden; display: flex; justify-content: center; align-items: center; }
+        .aerix-stage { width: 100%; height: 100%; position: relative; display: flex; justify-content: center; align-items: center; }
+        
+        .aerix-title-seq { position: absolute; text-align: center; z-index: 10; width: 100%; }
+        .aerix-massive-title { font-size: clamp(5rem, 15vw, 15rem); font-weight: 700; letter-spacing: -0.05em; background: linear-gradient(180deg, #FFFFFF 0%, rgba(255,255,255,0.2) 100%); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1; margin-bottom: 1rem; }
+        .aerix-tagline { font-family: var(--font-mono); font-size: clamp(1rem, 1.5vw, 1.5rem); color: var(--accent); text-transform: uppercase; letter-spacing: 0.2em; }
+
+        .aerix-ui { position: absolute; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; z-index: 5; opacity: 0; }
+        
+        .aerix-orb-container { position: relative; display: flex; justify-content: center; align-items: center; z-index: 2; }
+        .aerix-orb { width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fff 0%, var(--accent) 30%, rgba(10,10,10,0.9) 80%); box-shadow: 0 0 100px rgba(92, 225, 255, 0.5), inset 0 0 40px rgba(255,255,255,0.5); display: flex; justify-content: center; align-items: center; position: relative; overflow: hidden; }
+        .aerix-waveform { display: flex; gap: 4px; align-items: center; height: 40px; z-index: 2; mix-blend-mode: overlay; }
+        .wave-bar { width: 4px; background: #fff; border-radius: 4px; animation: waveAnim 1s ease-in-out infinite alternate; }
+        .wb1 { height: 10px; animation-delay: 0.1s; } .wb2 { height: 25px; animation-delay: 0.2s; } .wb3 { height: 40px; animation-delay: 0.3s; } .wb4 { height: 20px; animation-delay: 0.4s; } .wb5 { height: 15px; animation-delay: 0.5s; }
+        @keyframes waveAnim { 0% { transform: scaleY(0.3); } 100% { transform: scaleY(1); } }
+
+        .aerix-panel { position: absolute; background: rgba(10,10,10,0.6); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 1.5rem; width: 280px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+        .aerix-panel-1 { left: 10%; top: 30%; }
+        .aerix-panel-2 { right: 10%; bottom: 30%; }
+        .panel-head { font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .panel-head::before { content:''; display:inline-block; width:6px; height:6px; background:var(--accent); border-radius:50%; box-shadow:0 0 10px var(--accent); }
+        .panel-data { font-size: 1.1rem; line-height: 1.5; color: #fff; }
+
+        .aerix-manifesto { position: absolute; text-align: center; z-index: 20; opacity: 0; max-width: 900px; padding: 2rem; pointer-events: none; }
+        .aerix-manifesto h3 { font-size: clamp(2.5rem, 5vw, 4rem); margin-bottom: 1.5rem; letter-spacing: -0.02em; }
+        .aerix-manifesto p { font-size: clamp(1.2rem, 2vw, 1.5rem); color: rgba(255,255,255,0.8); line-height: 1.6; }
+
+        /* ---- TECH & FUTURE ---- */
+        .tech-future-section { padding: 20vh 0; }
+        .tech-grid { display: grid; grid-template-columns: 1fr; gap: 6rem; }
+        @media (min-width: 768px) { .tech-grid { grid-template-columns: 1fr 1fr; } }
+        .tech-category h3 { font-family: var(--font-mono); font-size: 0.9rem; color: var(--text-sec); margin-bottom: 2rem; text-transform: uppercase; letter-spacing: 0.15em; }
+        .chip-container { display: flex; flex-wrap: wrap; gap: 1rem; }
+        .tech-chip { padding: 1rem 1.8rem; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 100px; font-size: 1rem; transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 0.5rem; }
+        .tech-chip:hover { border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.08); transform: translateY(-3px); color: #fff; }
+        
+        .future-vision { margin-top: 15vh; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 10vh; }
+        .future-vision h2 { font-size: clamp(2.5rem, 4vw, 3.5rem); margin-bottom: 2rem; }
+        .future-vision p { font-size: 1.2rem; color: var(--text-sec); max-width: 800px; line-height: 1.8; margin-bottom: 3rem; }
+
+        /* ---- CONTACT ---- */
+        .contact-section { padding: 15vh 0 5vh; background: #000; border-top: 1px solid rgba(255,255,255,0.03); }
+        .contact-container { display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .contact-title { font-size: clamp(3rem, 8vw, 6rem); margin-bottom: 1.5rem; letter-spacing: -0.03em; }
+        .contact-subtitle { color: var(--text-sec); font-size: clamp(1.1rem, 2vw, 1.4rem); margin-bottom: 5rem; }
+        .contact-link { font-family: var(--font-heading); font-size: clamp(2.5rem, 6vw, 4.5rem); color: var(--text-pri); text-decoration: none; position: relative; display: inline-block; margin-bottom: 20vh; transition: color 0.4s ease; padding: 0.5rem 0; }
+        .contact-link::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px; background: var(--text-pri); transform: scaleX(0); transform-origin: right; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        .contact-link:hover { color: var(--text-pri); }
+        .contact-link:hover::after { transform: scaleX(1); transform-origin: left; }
+        
+        .footer-bottom { width: 100%; display: flex; flex-direction: column; gap: 2rem; align-items: center; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 3rem; color: var(--text-sec); font-size: 0.9rem; }
+        @media (min-width: 768px) { .footer-bottom { flex-direction: row; } }
+        .social-links { display: flex; gap: 1.5rem; }
+        .social-links a { color: var(--text-sec); transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); }
+        .social-links a:hover { color: var(--text-pri); border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.1); transform: translateY(-3px); }
+
+        /* Mobile Global Adjustments */
+        @media (max-width: 768px) {
+            .project-showcase, .project-showcase.reverse { grid-template-columns: 1fr; gap: 3rem; }
+            .project-showcase.reverse .project-text { order: 1; }
+            .project-showcase.reverse .project-visual { order: 2; }
+            .hero-container { grid-template-columns: 1fr; text-align: center; }
+            .hero-tags { justify-content: center; flex-wrap: wrap; }
+            .hero-tags .dot { display: none; }
+            .hero-subtitle { margin: 0 auto 3rem; }
+            .hero-visual-wrapper { height: 400px; margin-top: -3rem; }
+            .btn-group { justify-content: center; }
+            .aerix-panel { position: relative; left: auto !important; right: auto !important; top: auto !important; bottom: auto !important; margin: 1rem 0; width: 90%; max-width: 300px; }
+            .aerix-ui { flex-direction: column; gap: 2rem; }
+            .aerix-orb-container { margin: 2rem 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-ring"></div>
+
+    <!-- Ambient Background Glow -->
+    <div class="ambient-glow"></div>
+
+    <nav id="navbar">
+        <div class="logo magnetic hover-target">MP.</div>
+        <div class="nav-links">
+            <a href="#projects" class="hover-target">Journey</a>
+            <a href="#aerix" class="hover-target">Aerix</a>
+            <a href="#contact" class="hover-target">Connect</a>
+        </div>
+    </nav>
+
+    <main>
+        <!-- 1. HERO SECTION -->
+        <section class="hero" id="hero">
+            <div class="container hero-container">
+                <div class="hero-content">
+                    <div class="hero-tags reveal-hero">
+                        <span>AI Engineer</span>
+                        <span class="dot"></span>
+                        <span>Full-Stack Innovator</span>
+                        <span class="dot"></span>
+                        <span>Visionary</span>
+                    </div>
+                    <h1 class="hero-title reveal-hero">Architecting<br>Tomorrow's<br>Intelligence.</h1>
+                    <p class="hero-subtitle reveal-hero">Hi, I'm Megh 🙋🏻‍♂️. I don't just write code—I teach machines to understand us.</p>
+                    
+                    <div class="btn-group reveal-hero">
+                        <a href="#projects" class="btn btn-primary hover-target accent-target">
+                            View The Journey <i data-lucide="arrow-down" style="width: 18px; height: 18px;"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="hero-visual-wrapper reveal-hero-img">
+                    <div class="neural-core">
+                        <div class="core-ring r1"></div>
+                        <div class="core-ring r2"></div>
+                        <div class="core-ring r3"></div>
+                        <div class="core-center"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. THE STORY BEGINS -->
+        <section id="about" class="story-section">
+            <div class="container">
+                <div class="story-content reveal">
+                    <h2>Engineering the gap between <br>human intent and machine capability.</h2>
+                    <p>My background—a Master of Computer Applications with a deep specialization in artificial intelligence—gave me the foundation. But my passion for building seamless, intuitive digital experiences gave me the vision.</p>
+                    <p>I believe the most powerful technology is the one you don't even realize you're using. <span class="highlight-text">Here is how I arrived at that conclusion.</span></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. PROJECTS JOURNEY -->
+        <section id="projects" class="projects-journey">
+            <div class="container">
+                
+                <!-- Project 01: StadiumPilot -->
+                <article class="project-showcase reveal">
+                    <div class="project-text">
+                        <div class="project-meta">01 / Logistics & Machine Learning</div>
+                        <h3>StadiumPilot AI</h3>
+                        <div class="story-block">
+                            <strong>The Problem</strong>
+                            Navigating massive, crowded venues is chaotic, inefficient, and often overwhelming for attendees.
+                        </div>
+                        <div class="story-block">
+                            <strong>The Solution</strong>
+                            A real-time, predictive AI dashboard that models crowd density and recalculates optimal routing dynamically.
+                        </div>
+                        <div class="story-block">
+                            <strong>The Impact</strong>
+                            Reduced bottleneck congestion by 40%, transforming a stressful environment into a seamless event experience.
+                        </div>
+                    </div>
+                    <div class="project-visual">
+                        <div class="mockup-wrapper hover-target">
+                            <div class="mockup-inner stadium-ui">
+                                <div class="stadium-sidebar">
+                                    <div class="stadium-sidebar-icon"></div>
+                                    <div class="stadium-sidebar-icon" style="opacity:0.3"></div>
+                                    <div class="stadium-sidebar-icon" style="opacity:0.3"></div>
+                                </div>
+                                <div class="stadium-header">
+                                    <div class="stadium-header-bar"></div>
+                                </div>
+                                <div class="stadium-grid">
+                                    <div class="stadium-card"></div>
+                                    <div class="stadium-card"></div>
+                                    <div class="stadium-card large">
+                                        <div class="stadium-heatmap"></div>
+                                        <div class="stadium-node"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Project 02: Lector -->
+                <article class="project-showcase reverse reveal" style="margin-top: 10vh;">
+                    <div class="project-text">
+                        <div class="project-meta">02 / NLP & Education</div>
+                        <h3>Lector</h3>
+                        <div class="story-block">
+                            <strong>The Problem</strong>
+                            Deep reading in the digital age lacks contextual support, making complex academic texts daunting.
+                        </div>
+                        <div class="story-block">
+                            <strong>The Solution</strong>
+                            An elegant NLP-powered reading companion that extracts entities, summarizes paragraphs, and connects concepts on the fly.
+                        </div>
+                        <div class="story-block">
+                            <strong>The Impact</strong>
+                            Transformed passive reading into an interactive, high-retention knowledge acquisition process.
+                        </div>
+                    </div>
+                    <div class="project-visual">
+                        <div class="mockup-wrapper hover-target">
+                            <div class="mockup-inner lector-ui">
+                                <div class="lector-page">
+                                    <div class="lector-line"></div>
+                                    <div class="lector-line highlight"></div>
+                                    <div class="lector-line"></div>
+                                    <div class="lector-line short"></div>
+                                </div>
+                                <div class="lector-ai-panel">
+                                    <div class="lector-insight">
+                                        <div class="lector-insight-title">Entity Extracted</div>
+                                        <div class="lector-insight-text"></div>
+                                        <div class="lector-insight-text" style="width: 80%"></div>
+                                        <div class="lector-insight-text" style="width: 60%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Project 03: Resume Analyzer -->
+                <article class="project-showcase reveal" style="margin-top: 10vh;">
+                    <div class="project-text">
+                        <div class="project-meta">03 / Semantic Parsing</div>
+                        <h3>Resume Analyzer</h3>
+                        <div class="story-block">
+                            <strong>The Problem</strong>
+                            Incredible talent is often lost in a sea of unstructured PDF data and rigid keyword-based filtering systems.
+                        </div>
+                        <div class="story-block">
+                            <strong>The Solution</strong>
+                            A semantic parsing engine that understands professional experience contextually, bypassing traditional keyword constraints.
+                        </div>
+                        <div class="story-block">
+                            <strong>The Impact</strong>
+                            Accelerated screening time by 300% while uncovering highly qualified, non-traditional candidates.
+                        </div>
+                    </div>
+                    <div class="project-visual">
+                        <div class="mockup-wrapper hover-target">
+                            <div class="mockup-inner resume-ui">
+                                <div class="resume-doc">
+                                    <div class="res-head"></div>
+                                    <div class="res-body-line"></div>
+                                    <div class="res-body-line"></div>
+                                    <div class="res-body-line" style="width: 80%"></div>
+                                    <div style="margin-top: 2rem;">
+                                        <div class="res-body-line skill"></div>
+                                        <div class="res-body-line skill" style="width: 20%"></div>
+                                        <div class="res-body-line skill" style="width: 25%"></div>
+                                    </div>
+                                </div>
+                                <div class="scanner-beam"></div>
+                                <div class="scanner-glow"></div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                
+                <!-- Project 04: Gesture Sphere -->
+                <article class="project-showcase reverse reveal" style="margin-top: 10vh;">
+                    <div class="project-text">
+                        <div class="project-meta">04 / Computer Vision</div>
+                        <h3>Gesture Sphere</h3>
+                        <div class="story-block">
+                            <strong>The Problem</strong>
+                            Traditional inputs like a mouse and keyboard fundamentally limit the potential of 3D spatial computing.
+                        </div>
+                        <div class="story-block">
+                            <strong>The Solution</strong>
+                            A highly responsive computer vision interface that tracks hand kinematics in real-time, mapping them to a 3D environment.
+                        </div>
+                        <div class="story-block">
+                            <strong>The Impact</strong>
+                            Enabled fluid, zero-touch interaction, pushing the boundaries of intuitive human-computer interfaces.
+                        </div>
+                    </div>
+                    <div class="project-visual">
+                        <div class="mockup-wrapper hover-target">
+                            <div class="mockup-inner gesture-ui">
+                                <div class="tracking-mesh">
+                                    <div class="track-point tp1"></div>
+                                    <div class="track-point tp2"></div>
+                                    <div class="track-point tp3"></div>
+                                    <svg class="track-line">
+                                        <line x1="30%" y1="20%" x2="80%" y2="60%" stroke="rgba(255,255,255,0.2)" stroke-width="1" stroke-dasharray="4"/>
+                                        <line x1="80%" y1="60%" x2="40%" y2="75%" stroke="rgba(255,255,255,0.2)" stroke-width="1" stroke-dasharray="4"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+            </div>
+            
+            <!-- Project 05: Air Drawer (Full Width) -->
+            <article class="project-showcase airdrawer-layout reveal">
+                <div class="container" style="z-index: 2;">
+                    <div class="project-text">
+                        <div class="project-meta">05 / Immersive AR</div>
+                        <h3 style="font-size: clamp(3rem, 6vw, 4.5rem);">Air Drawer</h3>
+                        <p style="font-size: 1.2rem; color: var(--text-sec); line-height: 1.6; max-width: 600px; margin: 0 auto;">
+                            Digital art shouldn't be confined to 2D screens. Air Drawer uses advanced augmented reality and computer vision to translate finger movements into 3D glowing strokes in mid-air. It turns the space around you into an infinite, immersive canvas.
+                        </p>
+                    </div>
+                </div>
+                <div class="airdrawer-ui hover-target">
+                    <div class="airdrawer-canvas"></div>
+                    <div class="glowing-path"></div>
+                    <div class="path-particle"></div>
+                </div>
+            </article>
+
+        </section>
+
+        <!-- 4. THE VISION SHIFT -->
+        <section class="vision-shift">
+            <div class="container reveal">
+                <h2>Building these specialized systems taught me how machines process data. <br><br>But I wanted a machine that processes <span class="highlight">intent.</span> <br><br>That's when everything converged.</h2>
+            </div>
+        </section>
+
+        <!-- 5. AERIX (THE CLIMAX) -->
+        <section id="aerix" class="aerix-masterpiece">
+            <div class="aerix-stage">
+                
+                <div class="aerix-title-seq">
+                    <h2 class="aerix-massive-title">AERIX</h2>
+                    <p class="aerix-tagline">The Convergence of Intelligence</p>
+                </div>
+                
+                <div class="aerix-ui">
+                    <div class="aerix-panel aerix-panel-1">
+                        <div class="panel-head">Context Engine</div>
+                        <div class="panel-data">Synthesizing human intent in real-time. Abstracting complexity.</div>
+                    </div>
+                    
+                    <div class="aerix-orb-container">
+                        <div class="aerix-orb">
+                            <div class="aerix-waveform">
+                                <div class="wave-bar wb1"></div>
+                                <div class="wave-bar wb2"></div>
+                                <div class="wave-bar wb3"></div>
+                                <div class="wave-bar wb4"></div>
+                                <div class="wave-bar wb5"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="aerix-panel aerix-panel-2">
+                        <div class="panel-head">Neural Link</div>
+                        <div class="panel-data">System Status: Optimal<br>Latency: 12ms<br>Memory: Persistent</div>
+                    </div>
+                </div>
+                
+                <div class="aerix-manifesto">
+                    <h3>Not just software.<br>An extension of thought.</h3>
+                    <p>Specialized AI tools are powerful, but fragmented. Aerix is the realization that the future isn't about building a hundred different tools. It's about building one unified intelligence that seamlessly anticipates your needs, adapting to your workflow before you even ask.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 6. TECH STACK -->
+        <section id="tech" class="tech-future-section">
+            <div class="container">
+                
+                <div class="tech-grid">
+                    <div class="tech-category reveal">
+                        <h3>Core Engineering</h3>
+                        <div class="chip-container">
+                            <span class="tech-chip hover-target"><i data-lucide="code" style="width:16px;"></i> Python</span>
+                            <span class="tech-chip hover-target"><i data-lucide="code" style="width:16px;"></i> TypeScript</span>
+                            <span class="tech-chip hover-target"><i data-lucide="code" style="width:16px;"></i> C++</span>
+                            <span class="tech-chip hover-target"><i data-lucide="code" style="width:16px;"></i> Java</span>
+                        </div>
+                    </div>
+                    
+                    <div class="tech-category reveal">
+                        <h3>Machine Intelligence</h3>
+                        <div class="chip-container">
+                            <span class="tech-chip hover-target"><i data-lucide="brain" style="width:16px;"></i> PyTorch</span>
+                            <span class="tech-chip hover-target"><i data-lucide="brain" style="width:16px;"></i> TensorFlow</span>
+                            <span class="tech-chip hover-target"><i data-lucide="eye" style="width:16px;"></i> OpenCV</span>
+                            <span class="tech-chip hover-target"><i data-lucide="message-square" style="width:16px;"></i> NLP</span>
+                        </div>
+                    </div>
+                    
+                    <div class="tech-category reveal">
+                        <h3>Modern Web</h3>
+                        <div class="chip-container">
+                            <span class="tech-chip hover-target"><i data-lucide="layout" style="width:16px;"></i> React</span>
+                            <span class="tech-chip hover-target"><i data-lucide="zap" style="width:16px;"></i> Next.js</span>
+                            <span class="tech-chip hover-target"><i data-lucide="server" style="width:16px;"></i> Node.js</span>
+                            <span class="tech-chip hover-target"><i data-lucide="database" style="width:16px;"></i> FastAPI</span>
+                        </div>
+                    </div>
+                    
+                    <div class="tech-category reveal">
+                        <h3>Infrastructure</h3>
+                        <div class="chip-container">
+                            <span class="tech-chip hover-target"><i data-lucide="cloud" style="width:16px;"></i> AWS & GCP</span>
+                            <span class="tech-chip hover-target"><i data-lucide="box" style="width:16px;"></i> Docker</span>
+                            <span class="tech-chip hover-target"><i data-lucide="git-branch" style="width:16px;"></i> CI/CD</span>
+                            <span class="tech-chip hover-target"><i data-lucide="pen-tool" style="width:16px;"></i> Figma</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="future-vision reveal">
+                    <h2>What's Next?</h2>
+                    <p>I am currently exploring the intersection of large language models and spatial computing, looking for the next paradigm shift in human-computer interaction. The goal is no longer to make computers faster, but to make them more human.</p>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- 7. CONTACT -->
+    <footer id="contact" class="contact-section">
+        <div class="container contact-container">
+            <h2 class="contact-title reveal">Let's build the future.</h2>
+            <p class="contact-subtitle reveal">Currently open for visionary projects and collaborations.</p>
+            
+            <a href="mailto:parekhmegh272@gmail.com" class="contact-link reveal hover-target accent-target">Megh Parekh</a>
+            
+            <div class="footer-bottom reveal">
+                <p>&copy; 2026 Megh Parekh. All rights reserved.</p>
+                <div class="social-links">
+                    <a href="#" class="hover-target"><i data-lucide="github" style="width: 20px; height: 20px;"></i></a>
+                    <a href="#" class="hover-target"><i data-lucide="linkedin" style="width: 20px; height: 20px;"></i></a>
+                    <a href="#" class="hover-target"><i data-lucide="twitter" style="width: 20px; height: 20px;"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // 1. Initialize Icons
+        lucide.createIcons();
+
+        // 2. Register GSAP plugins
+        gsap.registerPlugin(ScrollTrigger);
+
+        // 3. Custom Cursor Logic
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorRing = document.querySelector('.cursor-ring');
+        
+        if (window.matchMedia("(pointer: fine)").matches) {
+            let mouseX = window.innerWidth / 2;
+            let mouseY = window.innerHeight / 2;
+            
+            document.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+            });
+            
+            // Smooth follow using GSAP ticker
+            gsap.ticker.add(() => {
+                gsap.set(cursorDot, { x: mouseX, y: mouseY });
+                gsap.to(cursorRing, { x: mouseX, y: mouseY, duration: 0.15, ease: "power2.out" });
+            });
+
+            // Hover effects
+            const hoverTargets = document.querySelectorAll('.hover-target');
+            hoverTargets.forEach(target => {
+                target.addEventListener('mouseenter', () => {
+                    if (target.classList.contains('accent-target')) {
+                        cursorRing.classList.add('accent-hover');
+                    } else {
+                        cursorRing.classList.add('hover');
+                    }
+                    cursorDot.style.opacity = '0';
+                });
+                target.addEventListener('mouseleave', () => {
+                    cursorRing.classList.remove('hover', 'accent-hover');
+                    cursorDot.style.opacity = '1';
+                });
+            });
+        }
+
+        // 4. Navbar Hide on Scroll Down
+        let lastScroll = 0;
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.pageYOffset;
+            if (currentScroll > 100 && currentScroll > lastScroll) {
+                navbar.classList.add('hidden');
+            } else {
+                navbar.classList.remove('hidden');
+            }
+            lastScroll = currentScroll;
+        });
+
+        // 5. Hero Intro Animations
+        const tlHero = gsap.timeline();
+        tlHero.from('.reveal-hero', {
+            y: 40,
+            opacity: 0,
+            duration: 1.2,
+            stagger: 0.15,
+            ease: 'power3.out',
+            delay: 0.2
+        })
+        .from('.reveal-hero-img', {
+            scale: 0.8,
+            opacity: 0,
+            duration: 2,
+            ease: 'power3.out'
+        }, "-=1");
+
+        // 6. Generic Scroll Reveals
+        const revealElements = document.querySelectorAll('.reveal');
+        revealElements.forEach((elem) => {
+            gsap.from(elem, {
+                scrollTrigger: {
+                    trigger: elem,
+                    start: "top 85%",
+                    toggleActions: "play none none reverse"
+                },
+                y: 40,
+                opacity: 0,
+                duration: 1,
+                ease: 'power3.out'
+            });
+        });
+
+        // 7. AERIX CINEMATIC SCROLL SEQUENCE
+        // Only run complex pinned animation on desktop for performance and UX
+        if (window.innerWidth > 768) {
+            const tlAerix = gsap.timeline({
+                scrollTrigger: {
+                    trigger: ".aerix-masterpiece",
+                    start: "top top",
+                    end: "+=3500", // Length of scroll duration
+                    scrub: 1,
+                    pin: true
+                }
+            });
+
+            tlAerix
+                // Step 1: Fade out title, fade in UI and scale up orb
+                .to(".aerix-title-seq", { opacity: 0, y: -50, duration: 1 })
+                .to(".aerix-ui", { opacity: 1, duration: 1 }, "<")
+                .fromTo(".aerix-orb", { scale: 0 }, { scale: 1, duration: 1.5, ease: "back.out(1.2)" }, "<")
+                
+                // Step 2: Slide in panels
+                .fromTo(".aerix-panel-1", { x: -200, opacity: 0 }, { x: 0, opacity: 1, duration: 1.5, ease: "power2.out" }, "-=0.5")
+                .fromTo(".aerix-panel-2", { x: 200, opacity: 0 }, { x: 0, opacity: 1, duration: 1.5, ease: "power2.out" }, "-=1")
+                
+                // Step 3: Hold the UI for reading
+                .to({}, { duration: 1.5 })
+                
+                // Step 4: Disappear panels, expand orb to fill screen
+                .to(".aerix-panel", { opacity: 0, scale: 0.9, duration: 0.8 })
+                .to(".aerix-orb", { scale: 35, opacity: 0.15, duration: 3, ease: "power2.inOut" })
+                
+                // Step 5: Reveal manifesto text
+                .to(".aerix-manifesto", { opacity: 1, y: -20, duration: 1.5 })
+                
+                // Step 6: Hold text
+                .to({}, { duration: 2 });
+        } else {
+            // Mobile fallback: Just simple fades
+            gsap.set(".aerix-ui", { opacity: 1, position: "relative", marginTop: "4rem" });
+            gsap.set(".aerix-title-seq", { position: "relative" });
+            gsap.set(".aerix-manifesto", { opacity: 1, position: "relative", marginTop: "4rem" });
+            gsap.set(".aerix-panel", { position: "relative", left: "0", right: "0", margin: "1rem auto" });
+        }
+    </script>
+</body>
+</html>
