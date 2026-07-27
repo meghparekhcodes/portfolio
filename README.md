@@ -4,7 +4,7 @@ A cinematic personal portfolio showcasing my journey as an AI Engineer, Machine 
 
 ## 🌐 Live Demo
 
-**🔗 Live Website:** [*(Add GitHub Pages URL here after deployment)*](https://meghparekhcodes.github.io/portfolio/)
+**🔗 Live Website:** https://meghparekhcodes.github.io/portfolio/
 
 ---
 
